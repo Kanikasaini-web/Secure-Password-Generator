@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Password Generator | BCA Cybersecurity Mini Project</title>
+  <meta name="description" content="A secure, offline password generator and strength analyzer built with HTML, CSS and Vanilla JavaScript." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== ANIMATED BACKGROUND ===================== -->
+  <div class="bg-animation" aria-hidden="true">
+    <span class="floating-icon icon-lock" style="left:8%; animation-delay:0s;">🔒</span>
+    <span class="floating-icon icon-shield" style="left:22%; animation-delay:2s;">🛡️</span>
+    <span class="floating-icon icon-lock" style="left:40%; animation-delay:4s;">🔐</span>
+    <span class="floating-icon icon-shield" style="left:63%; animation-delay:1s;">🛡️</span>
+    <span class="floating-icon icon-lock" style="left:78%; animation-delay:3s;">🔑</span>
+    <span class="floating-icon icon-shield" style="left:90%; animation-delay:5s;">🛡️</span>
+  </div>
+
+  <!-- ===================== TOAST NOTIFICATION ===================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===================== NAVBAR ===================== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🛡️</span>
+        <span class="brand-text">SecurePass</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#landing" class="nav-link">Home</a>
+        <a href="#generator-page" class="nav-link">Generator</a>
+        <a href="#" class="nav-link" id="navCheckerLink">Checker</a>
+        <a href="#history-section" class="nav-link">History</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== LANDING PAGE ===================== -->
+  <section id="landing" class="landing-page">
+    <div class="landing-content">
+      <div class="landing-badge">BCA Cybersecurity Mini Project</div>
+      <div class="hero-illustration" aria-hidden="true">
+        <div class="shield-glow">
+          <span class="hero-icon">🛡️</span>
+          <span class="hero-lock">🔒</span>
+        </div>
+      </div>
+      <h1 class="landing-title">Secure Password Generator</h1>
+      <p class="landing-subtitle">
+        Generate truly random, uncrackable passwords in seconds and learn what
+        makes a password strong &mdash; all directly in your browser, 100% offline
+        and private.
+      </p>
+
+      <div class="feature-cards">
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">⚡</span>
+          <h3>Instant Generation</h3>
+          <p>Create strong passwords instantly using true JavaScript randomness.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">📊</span>
+          <h3>Strength Analysis</h3>
+          <p>Live meter shows how strong your password really is.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🔍</span>
+          <h3>Password Checker</h3>
+          <p>Analyze any existing password for real security weaknesses.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🕒</span>
+          <h3>Crack Time Estimate</h3>
+          <p>Understand how long a password would take to break.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🗂️</span>
+          <h3>Local History</h3>
+          <p>Your last 5 generated passwords, saved securely on your device.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-icon" aria-hidden="true">🔒</span>
+          <h3>100% Offline</h3>
+          <p>No servers, no APIs, no data ever leaves your browser.</p>
+        </article>
+      </div>
+
+      <a href="#generator-page" class="btn btn-primary btn-large" id="ctaGenerateBtn">
+        Generate Secure Password
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===================== PASSWORD GENERATOR PAGE ===================== -->
+  <section id="generator-page" class="generator-page">
+    <div class="section-heading">
+      <h2>Password Generator</h2>
+      <p>Customize your options and generate a strong, unique password.</p>
+    </div>
+
+    <div class="glass-card generator-card">
+
+      <!-- Output box -->
+      <div class="output-wrapper">
+        <div class="password-output-box">
+          <input
+            type="text"
+            id="passwordOutput"
+            class="password-output"
+            value=""
+            placeholder="Click Generate Password to begin"
+            readonly
+            aria-label="Generated password"
+          />
+          <div class="output-actions">
+            <button type="button" class="icon-btn" id="toggleVisibilityBtn" aria-label="Show or hide password" title="Show/Hide Password">
+              <span id="eyeIcon">👁️</span>
+            </button>
+            <button type="button" class="icon-btn" id="copyBtn" aria-label="Copy password to clipboard" title="Copy Password">
+              📋
+            </button>
+          </div>
+        </div>
+        <p id="emptyWarning" class="warning-text hidden">
+          ⚠️ Please select at least one character type before generating.
+        </p>
+      </div>
+
+      <!-- Strength meter -->
+      <div class="strength-section">
+        <div class="strength-label-row">
+          <span>Password Strength</span>
+          <span id="strengthLabel" class="strength-badge">--</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="strengthBar" class="progress-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Length slider -->
+      <div class="control-group">
+        <label for="lengthSlider" class="control-label">
+          Password Length: <span id="lengthValue" class="length-badge">16</span>
+        </label>
+        <input
+          type="range"
+          id="lengthSlider"
+          min="8"
+          max="32"
+          value="16"
+          class="slider"
+          aria-label="Password length"
+        />
+        <div class="slider-scale">
+          <span>8</span>
+          <span>32</span>
+        </div>
+      </div>
+
+      <!-- Character options -->
+      <div class="control-group">
+        <span class="control-label">Character Options</span>
+        <div class="checkbox-grid">
+          <label class="checkbox-card">
+            <input type="checkbox" id="includeUppercase" checked />
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Uppercase (A&ndash;Z)</span>
+          </label>
+          <label class="checkbox-card">
+            <input type="checkbox" id="includeLowercase" checked />
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Lowercase (a&ndash;z)</span>
+          </label>
+          <label class="checkbox-card">
+            <input type="checkbox" id="includeNumbers" checked />
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Numbers (0&ndash;9)</span>
+          </label>
+          <label class="checkbox-card">
+            <input type="checkbox" id="includeSymbols" checked />
+            <span class="checkbox-custom"></span>
+            <span class="checkbox-text">Symbols (!@#$%^&amp;*)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-row equal-buttons">
+        <button type="button" id="generateBtn" class="btn btn-primary">
+          🔄 Generate Password
+        </button>
+        <button type="button" id="checkStrengthBtn" class="btn btn-primary">
+          🔍 Check Password Strength
+        </button>
+      </div>
+      <div class="button-row">
+        <button type="button" id="resetBtn" class="btn btn-secondary">
+          ↺ Reset
+        </button>
+      </div>
+
+      <!-- Crack time -->
+      <div class="info-card">
+        <span class="info-card-icon" aria-hidden="true">⏱️</span>
+        <div>
+          <p class="info-card-title">Estimated Crack Time</p>
+          <p id="crackTime" class="info-card-value">--</p>
+        </div>
+      </div>
+
+      <!-- Checklist -->
+      <div class="checklist-card">
+        <h3>Security Checklist</h3>
+        <ul id="genChecklist" class="checklist">
+          <li data-rule="length" class="checklist-item">Minimum 12 Characters</li>
+          <li data-rule="upper" class="checklist-item">Contains Uppercase Letter</li>
+          <li data-rule="lower" class="checklist-item">Contains Lowercase Letter</li>
+          <li data-rule="number" class="checklist-item">Contains Number</li>
+          <li data-rule="symbol" class="checklist-item">Contains Special Symbol</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===================== HISTORY ===================== -->
+    <div id="history-section" class="section-heading">
+      <h2>Password History</h2>
+      <p>Your last 5 generated passwords are stored locally on this device.</p>
+    </div>
+
+    <div class="glass-card history-card">
+      <ul id="historyList" class="history-list">
+        <li class="history-empty">No passwords generated yet.</li>
+      </ul>
+      <div class="button-row">
+        <button type="button" id="clearHistoryBtn" class="btn btn-secondary">🗑️ Clear History</button>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>Secure Password Generator &mdash; BCA Cybersecurity Mini Project &copy; 2026</p>
+      <p class="footer-note">Runs 100% offline. No data ever leaves your browser.</p>
+    </footer>
+  </section>
+
+  <!-- ===================== CHECK PASSWORD STRENGTH MODAL ===================== -->
+  <div id="strengthModalOverlay" class="modal-overlay hidden">
+    <div class="modal-box glass-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button type="button" class="modal-close" id="modalCloseIcon" aria-label="Close popup">&times;</button>
+      <h2 id="modalTitle" class="modal-title">🔍 Check Password Strength</h2>
+      <p class="modal-subtitle">Enter any password to get a real, live security analysis.</p>
+
+      <div class="output-wrapper">
+        <label for="modalPasswordInput" class="control-label">Enter Password</label>
+        <div class="password-output-box">
+          <input
+            type="text"
+            id="modalPasswordInput"
+            class="password-output checker-input"
+            placeholder="Enter your existing password..."
+            aria-label="Password to analyze"
+          />
+          <div class="output-actions">
+            <button type="button" class="icon-btn" id="modalToggleBtn" aria-label="Show or hide password" title="Show/Hide Password">
+              <span id="modalEyeIcon">👁️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="modalAnalyzeBtn" class="btn btn-primary">Analyze Password</button>
+      </div>
+
+      <div class="strength-section">
+        <div class="strength-label-row">
+          <span>Password Strength</span>
+          <span id="modalStrengthLabel" class="strength-badge">--</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="modalStrengthBar" class="progress-bar-fill"></div>
+        </div>
+        <p id="modalScoreText" class="strength-level-text">Security Score: 0%</p>
+      </div>
+
+      <div class="info-card">
+        <span class="info-card-icon" aria-hidden="true">⏱️</span>
+        <div>
+          <p class="info-card-title">Estimated Crack Time</p>
+          <p id="modalCrackTime" class="info-card-value">--</p>
+        </div>
+      </div>
+
+      <div class="checklist-card">
+        <h3>Live Security Checklist</h3>
+        <ul id="modalChecklist" class="checklist">
+          <li data-rule="length" class="checklist-item">Minimum 12 Characters</li>
+          <li data-rule="upper" class="checklist-item">Contains Uppercase</li>
+          <li data-rule="lower" class="checklist-item">Contains Lowercase</li>
+          <li data-rule="number" class="checklist-item">Contains Numbers</li>
+          <li data-rule="symbol" class="checklist-item">Contains Symbols</li>
+          <li data-rule="common" class="checklist-item">Avoid Common Passwords</li>
+          <li data-rule="sequence" class="checklist-item">Avoid Sequential Characters</li>
+          <li data-rule="repeat" class="checklist-item">Avoid Repeated Characters</li>
+        </ul>
+      </div>
+
+      <div class="recommend-card">
+        <h3>Security Suggestions</h3>
+        <ul id="modalRecommendList" class="recommend-list">
+          <li>Enter a password above and click Analyze Password to see suggestions.</li>
+        </ul>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="modalCloseBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
